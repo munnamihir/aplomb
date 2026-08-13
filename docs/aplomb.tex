@@ -1,0 +1,404 @@
+% RSS Conformance Suite documentation
+%
+% GENERATED FILE -- do not edit. Regenerate with: python3 build_docs.py --pdf
+% Source of truth: README.md
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\IfFileExists{libertine.sty}{%
+  \usepackage[tabular,lining]{libertine}%
+  \renewcommand{\sfdefault}{LinuxBiolinumT-TLF}%
+  \IfFileExists{microtype.sty}{\usepackage{microtype}}{}%
+}{\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}}
+
+\usepackage[left=1.15in,right=1.3in,top=1.15in,bottom=1.15in]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{calc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{siunitx}
+\sisetup{per-mode=symbol}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyvrb}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{accent}{HTML}{1F5673}
+\definecolor{rule}{HTML}{C8D3DA}
+\definecolor{wash}{HTML}{F4F7F9}
+\definecolor{muted}{HTML}{5A6B75}
+\definecolor{danger}{HTML}{B23A48}
+\definecolor{safe}{HTML}{3F7D58}
+\color{ink}
+
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent]{hyperref}
+
+\titleformat{\section}
+  {\sffamily\bfseries\Large\color{accent}}{\thesection}{0.7em}{}
+  [\vspace{-0.5em}\color{rule}\rule{\linewidth}{0.8pt}]
+\titleformat{\subsection}
+  {\sffamily\bfseries\large\color{ink}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.8em}{0.8em}
+\titlespacing*{\subsection}{0pt}{1.3em}{0.45em}
+
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\sffamily\small\color{muted}\thepage}
+
+\renewcommand{\arraystretch}{1.22}
+\arrayrulecolor{rule}
+
+\renewenvironment{quote}
+  {\begin{tcolorbox}[enhanced, breakable, colback=wash, colframe=accent,
+    boxrule=0pt, leftrule=2.5pt, arc=0pt, left=12pt, right=12pt,
+    top=9pt, bottom=9pt, before skip=10pt, after skip=10pt]}
+  {\end{tcolorbox}}
+
+\providecommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\providecommand{\phantomsection}{}
+
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\linespread{1.07}
+\setlist[itemize]{leftmargin=1.3em, itemsep=3pt}
+
+\begin{document}
+
+\thispagestyle{empty}
+\begin{center}
+\vspace*{2.3cm}
+{\color{rule}\rule{0.38\linewidth}{1.1pt}}
+\vspace{1.0cm}
+
+{\sffamily\bfseries\fontsize{30}{36}\selectfont\color{accent}
+ Aplomb\par}
+\vspace{0.7cm}
+{\sffamily\large\color{ink}
+ Does your safety monitor compute the distances it says it does?\par}
+\vspace{0.5cm}
+{\itshape\small\color{muted}
+ From the French \emph{\`a plomb} --- ``to the plumb line''\par}
+
+\vspace{1.0cm}
+{\color{rule}\rule{0.38\linewidth}{1.1pt}}
+\vspace{2.0cm}
+
+\begin{minipage}{0.86\linewidth}\centering\small\color{muted}
+7{,}180 test vectors \quad\textbullet\quad expectations from an independent
+implementation\\[3pt]
+7 documented divergence classes \quad\textbullet\quad 26 tests of the tool itself
+\end{minipage}
+
+\vspace{1.6cm}
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small,
+  box/.style={draw=rule, rounded corners=2pt, minimum height=1.15cm,
+              text width=2.7cm, align=center, fill=white}]
+\node[box, fill=wash] (a) at (0,0) {\textbf{7,180}\\{\scriptsize vectors}};
+\node[box] (b) at (3.6,0) {\textbf{your}\\{\scriptsize implementation}};
+\node[box, draw=accent, line width=1pt] (c) at (7.2,0)
+  {\textbf{report}\\{\scriptsize by direction}};
+\draw[-{Stealth[length=2.5mm]}, accent, line width=0.8pt] (a) -- (b);
+\draw[-{Stealth[length=2.5mm]}, accent, line width=0.8pt] (b) -- (c);
+\end{tikzpicture}
+\end{center}
+
+\vfill
+{\sffamily\color{muted} \today\par}
+\vspace{1.2cm}
+\end{center}
+\newpage
+
+\thispagestyle{empty}
+{\hypersetup{linkcolor=ink}\setcounter{tocdepth}{2}\tableofcontents}
+\newpage
+
+\section{The problem this solves}
+
+If your stack implements Responsibility-Sensitive Safety, somewhere in it is a
+function that answers: \emph{how far behind that vehicle must we be?}
+
+You have tests for it. They pass.
+
+That is not evidence that the function is right, and here is the specific
+reason: \textbf{tests exercise code against inputs their author invented, from that
+author's own model of the problem.} If the defect \emph{is} a misunderstanding of
+the model, a test written from the same misunderstanding cannot catch it.
+
+We have measured this rather than asserted it. Against ten real defects in an
+RSS monitor:
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+validation method & defects detected \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+unit and property tests (77 tests) & \textbf{0 of 10} \\
+closed-loop scenario simulation & 1 of 10 \\
+replay against real driving logs & 5 of 10 \\
+\end{longtable}
+
+Two further defects were found only by comparing against an independent
+implementation. Both were in the \textbf{unsafe direction} --- the monitor demanded
+\emph{less} distance than RSS requires. One of them, injected into Intel's
+\texttt{ad-rss-lib}, passes \textbf{all 1,541 of that library's own tests}.
+
+That is the gap this tool closes.
+
+
+\section{What it does}
+
+7,180 test vectors. Each is a question with a reference answer, and every
+expectation comes from Intel's \texttt{ad-rss-lib} --- an implementation neither you nor
+we wrote.
+
+You supply a way to answer the question. The suite reports where your
+implementation diverges, in which direction, and --- for known divergence classes
+--- \emph{why ordinary testing misses it}.
+
+\begin{verbatim}
+  VERDICT: FAIL
+
+  pass             3383
+  conservative      483   demands more than the reference
+  unsafe (warn)     170   demands less, below 0.10 m
+  unsafe (crit)    3144   demands less, at or above 0.10 m
+
+  [D-CORRECT-LANE]  brake_min_correct applied to the wrong vehicle
+      30 of 30 probes diverge   worst -1.7298 m   UNSAFE
+\end{verbatim}
+
+\subsection{Direction, not magnitude}
+
+A conformance failure is not a scalar.
+
+\textbf{Demanding more} than the reference is conservative. It costs mobility, it
+generates false alarms, and it will not kill anyone.
+
+\textbf{Demanding less} means the safe distance you compute is smaller than the model
+requires --- the margin you believe you have is not there.
+
+The same numeric error is a completely different finding depending on its sign,
+so severity is assigned asymmetrically: a 5 cm shortfall is reported, a 5 cm
+excess is not. That asymmetry is the tool's safety argument.
+
+
+\section{Running it}
+
+Three ways to connect an implementation, in increasing order of what they ask of
+you.
+
+\subsection{1. Python, in-process}
+
+Write three functions:
+
+\begin{verbatim}
+def same_direction(v_rear, v_front, params):     return ...
+def opposite_direction(v_ego, v_oncoming, params): return ...
+def lateral(v_left, v_right, params):            return ...
+\end{verbatim}
+
+\texttt{params} is a dict using the RSS paper's names, so your own naming stays inside
+your shim. Then:
+
+\begin{verbatim}
+aplomb run --corpus vectors/aplomb-rss-v1.json --adapter my_shim.py
+\end{verbatim}
+
+\subsection{2. Any language, via subprocess}
+
+The suite writes JSON lines on stdin and reads JSON lines on stdout:
+
+\begin{verbatim}
+in   {"vector_id":"...", "formula":"same_direction", "a":25.0, "b":10.0,
+      "params":{...}}
+out  {"vector_id":"...", "value":47.3}
+     {"vector_id":"...", "error":"outside validated range"}
+\end{verbatim}
+
+\begin{verbatim}
+aplomb run --corpus vectors/aplomb-rss-v1.json --exec ./my_rss_shim
+\end{verbatim}
+
+Results are matched by \texttt{vector\_id}, not by order, so you may parallelise
+internally. A protocol that silently depended on ordering would produce wrong
+attributions rather than errors.
+
+\subsection{3. Air-gapped}
+
+Nothing of ours runs on your machine:
+
+\begin{verbatim}
+aplomb export --corpus vectors/aplomb-rss-v1.json --out questions.jsonl
+# compute answers yourself, return vector_id,value
+aplomb run --corpus vectors/aplomb-rss-v1.json --replay answers.csv
+\end{verbatim}
+
+This path exists for a specific commercial reality: a safety monitor is core IP,
+and ``install our tool next to it'' can take months of security review. ``Run this
+loop yourself and send back a CSV'' can happen the same afternoon.
+
+Partial submissions are reported as \textbf{INCOMPLETE}, not as a pass on the subset
+answered. Answering fewer vectors cannot improve your verdict.
+
+
+\section{The divergence classes}
+
+The swept grid is commodity --- any competent team could generate it in a day.
+The value is in the \textbf{targeted probes}: vectors placed where implementations
+are known to diverge, each carrying a rationale.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+id
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+title
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+direction
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{D-CORRECT-LANE} & \texttt{brake\_min\_correct} applied to the wrong vehicle & unsafe \\
+\texttt{D-RECEDING-LAT} & signed stop distance over-credits a receding object & unsafe \\
+\texttt{D-STATIONARY} & creep allowance omitted at zero speed & unsafe \\
+\texttt{D-LEAD-FASTER} & negative distance not clamped when the lead is faster & unsafe \\
+\texttt{D-BMAX-INERT} & \texttt{max\_brake\_long} has no effect where it should & either \\
+\texttt{D-RESPONSE-SQ} & the $\rho$$^{2}$ term dropped or halved & unsafe \\
+\texttt{D-HEADON-DIVERGE} & separating pairs handled inconsistently & either \\
+\end{longtable}
+
+Each class documents four things: what the divergence is, why it matters, \textbf{why
+ordinary testing misses it}, and how it was found. That last field is the
+provenance of the finding, and it is what distinguishes this from a list of
+numbers that happen to differ.
+
+\subsection{\texorpdfstring{Worked example: \texttt{D-CORRECT-LANE}}{Worked example: D-CORRECT-LANE}}
+
+RSS assigns the correct-lane vehicle the weaker \texttt{brake\_min\_correct}, on the
+principle that a vehicle with right of way should not be assumed to brake as
+hard as one that is encroaching. An implementation that gives the ego full
+\texttt{brake\_min} instead demands \textbf{less} distance than RSS requires.
+
+\textbf{Why testing misses it:} the difference is a constant offset that does not
+scale with ego speed. A test sweeping speeds sees a uniform bias and reads it as
+a units or rounding issue.
+
+\textbf{How it was found:} differential testing against \texttt{ad-rss-lib}. Seventy-seven
+unit tests, an adversarial scenario suite, and replay against 1,439 seconds of
+real driving all missed it.
+
+\textbf{Where the probes sit:} at \texttt{v\_ego\ =\ 0}, where the ego's own terms vanish and
+only the disputed term remains.
+
+
+\section{What the verdict means}
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+verdict & meaning \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{PASS} & matches the reference within 1e-6 m everywhere \\
+\texttt{PASS\ (conservative)} & never demands less; sometimes demands more \\
+\texttt{CONDITIONAL} & demands less somewhere, all shortfalls under 0.10 m \\
+\texttt{FAIL} & demands less by 0.10 m or more somewhere \\
+\texttt{INCOMPLETE} & under 95\% of vectors answered \\
+\end{longtable}
+
+The 0.10 m threshold is roughly the localisation error a production stack
+budgets for, so a systematic shortfall above it is not absorbable by existing
+margins.
+
+Exit codes: \texttt{0} pass, \texttt{1} unsafe divergence, \texttt{2} incomplete. Usable in CI.
+
+\textbf{Pass rate is deliberately not the headline.} An implementation can pass 99\%
+of vectors and still carry a systematic unsafe shortfall in one formula. Ours
+did: 3,293 of 7,026 matched, and two independent defects hid in the difference.
+
+
+\section{Is the tool itself trustworthy?}
+
+A conformance tool that reports FAIL for everything is worthless. One that
+reports PASS for everything is worse.
+
+Twenty-six tests pin both ends:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{A correct implementation passes.} An oracle returning the reference value
+  must produce \texttt{PASS}, or \texttt{FAIL} carries no information.
+\item
+  \textbf{A conservative implementation does not fail.} Adding a metre everywhere is
+  wasteful, not dangerous.
+\item
+  \textbf{One unsafe vector fails the whole run.} A systematic shortfall must not be
+  diluted by 7,000 passes.
+\item
+  \textbf{Refusing vectors cannot improve the verdict.} A tool that can be gamed by
+  answering less is not a conformance tool.
+\item
+  \textbf{Known defects are rediscovered.} The suite is run against an
+  implementation with two documented defects and must attribute both to the
+  right class.
+\item
+  \textbf{A known-correct formula must not be flagged.} The same implementation's
+  same-direction formula agrees with the reference to 5.7e-14; flagging it
+  would be a false positive in the suite itself.
+\end{itemize}
+
+Expectations come from \texttt{ad-rss-lib}, not from us. A conformance suite whose
+expectations came from its own author would be circular, and a test asserts
+that every vector names an external source.
+
+
+\section{Limitations, stated plainly}
+
+\textbf{It tests closed-form distances, not whole-situation verdicts.} Responsibility
+assignment, proper-response logic, and the conjunction rule are out of scope.
+Those need access to your monitor's control flow; this needs only three numbers.
+
+\textbf{Conformance to \texttt{ad-rss-lib} is not conformance to RSS.} The reference is an
+implementation, not the paper. Where it and the paper disagree, this tool
+follows the implementation, and that is a real limitation rather than a
+technicality.
+
+\textbf{Passing does not mean your monitor is safe.} It means your distance
+calculations match a widely-deployed reference. The parameters you feed them,
+the data you feed them, and everything above them remain yours to validate.
+
+\textbf{The 0.10 m threshold is a judgement call.} It is configurable, and a
+programme with tighter localisation should tighten it.
+
+
+\section{Origin}
+
+Aplomb was extracted from a study of validation methods for AV safety
+monitors, in which ten real defects were reintroduced into an RSS
+implementation and presented to four validation methods. The unit test suite
+detected none of them.
+
+The two defects that motivated this tool were found only by differential
+testing against an independent implementation --- the one input in that study
+that its author neither wrote nor curated.
+
+\end{document}

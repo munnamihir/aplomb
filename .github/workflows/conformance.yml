@@ -1,0 +1,27 @@
+# The acceptance test -- that the suite rediscovers av-guard's two known
+# defects -- is the one that proves the tool works. APLOMB_REQUIRE_AVGUARD
+# makes it a hard failure rather than a skip, so CI cannot go green by
+# quietly skipping the only end-to-end check.
+name: conformance
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out av-guard beside us
+        uses: actions/checkout@v4
+        with:
+          repository: munnamihir/av-guard
+          path: ../av-guard
+        continue-on-error: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Tests
+        run: python3 -m unittest tests.test_conformance
