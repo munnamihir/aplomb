@@ -21,7 +21,7 @@ from pathlib import Path
 
 from .adapters import InProcessAdapter, ReplayAdapter, SubprocessAdapter
 from .report import render, run
-from .vectors import Corpus
+from .vectors import Corpus, Formula
 
 
 def _load_module(path: Path):
@@ -44,6 +44,11 @@ def main(argv=None) -> int:
     r.add_argument("--name", default=None)
     r.add_argument("--json", dest="json_out", default=None)
     r.add_argument("--show", type=int, default=6)
+    r.add_argument("--formula", action="append", default=None,
+                   choices=[f.value for f in Formula],
+                   help="restrict to one or more formulas; repeatable. Useful "
+                        "when an implementation covers only part of RSS, or to "
+                        "isolate a single divergence.")
 
     e = sub.add_parser("export", help="write vectors for offline evaluation")
     e.add_argument("--corpus", required=True)
@@ -73,7 +78,8 @@ def main(argv=None) -> int:
     else:
         ad = ReplayAdapter(a.name or Path(a.replay).stem, Path(a.replay))
 
-    rep = run(corpus, ad)
+    formulas = ([Formula(f) for f in a.formula] if a.formula else None)
+    rep = run(corpus, ad, formulas)
     print(render(rep, show=a.show))
     if a.json_out:
         Path(a.json_out).write_text(rep.to_json())

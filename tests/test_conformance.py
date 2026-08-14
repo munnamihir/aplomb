@@ -336,3 +336,152 @@ class TestCorpusIntegrity(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestInjectedDefects(unittest.TestCase):
+    """Controlled validation: inject a known defect, check the verdict.
+
+    Running against av-guard shows Aplomb finding two real defects, which is
+    convincing but uncontrolled --- we did not choose those defects, so we
+    cannot say what the tool would have missed.
+
+    Here the defect is chosen. Each case asserts the verdict AND the direction,
+    because the direction is the judgement the tool exists to make. Two of these
+    cases are the interesting ones: dropping the lead's braking term, and losing
+    the factor of one half, both make the implementation demand MORE distance.
+    A tool that merely asked "does it match?" would report those as failures.
+    They are wasteful, not dangerous, and Aplomb must say so.
+    """
+
+    ADAPTER = ROOT / "examples" / "demo_impl.py"
+
+    def _run(self, defect: str):
+        import importlib.util
+        env = os.environ.get("APLOMB_DEFECT")
+        os.environ["APLOMB_DEFECT"] = defect
+        try:
+            spec = importlib.util.spec_from_file_location(
+                f"demo_{defect}", self.ADAPTER)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            ad = InProcessAdapter(f"demo[{defect}]", mod.same_direction)
+            return run(_corpus(), ad, [Formula.SAME_DIRECTION])
+        finally:
+            if env is None:
+                os.environ.pop("APLOMB_DEFECT", None)
+            else:
+                os.environ["APLOMB_DEFECT"] = env
+
+    def test_correct_implementation_passes(self):
+        """The negative control. If this fails, every FAIL below is noise."""
+        rep = self._run("none")
+        self.assertEqual(rep.verdict, "PASS", rep.counts)
+
+    def test_dropped_acceleration_term_is_unsafe(self):
+        rep = self._run("no_creep")
+        self.assertEqual(rep.verdict, "FAIL")
+        self.assertGreater(rep.counts["critical"], 100)
+
+    def test_unclamped_negative_distance_is_unsafe(self):
+        rep = self._run("no_clamp")
+        self.assertEqual(rep.verdict, "FAIL")
+
+    def test_ignoring_lead_braking_is_conservative_not_unsafe(self):
+        """The case that separates a conformance tool from a diff.
+
+        Dropping -v_f^2/(2*b_max) makes the implementation demand MORE
+        distance. It is a real defect and it will hurt mobility, but it will
+        not put anyone closer to a collision, and reporting it as FAIL would
+        train users to ignore the verdict.
+        """
+        rep = self._run("ignore_bmax")
+        self.assertEqual(rep.verdict, "PASS (conservative)")
+        self.assertEqual(rep.counts["critical"], 0)
+        self.assertGreater(rep.counts["info"], 100)
+
+    def test_lost_one_half_factor_is_conservative(self):
+        rep = self._run("half_rho_sq")
+        self.assertEqual(rep.verdict, "PASS (conservative)")
+        self.assertEqual(rep.counts["critical"], 0)
+
+    def test_uniform_safety_pad_is_conservative(self):
+        rep = self._run("conservative")
+        self.assertEqual(rep.verdict, "PASS (conservative)")
+        self.assertEqual(rep.counts["info"], rep.counts["info"])
+        self.assertEqual(rep.counts["critical"], 0)
+
+    def test_every_documented_defect_is_exercised(self):
+        """A defect listed in the demo but never tested is a claim we do not
+        check. Fails if someone adds one without a test."""
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("demo_list", self.ADAPTER)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        tested = {"none", "no_creep", "half_rho_sq", "no_clamp",
+                  "ignore_bmax", "conservative"}
+        self.assertEqual(set(mod.DEFECTS), tested,
+                         "demo_impl.DEFECTS and the tests above have diverged")
+
+
+class TestReportDoesNotContradictItself(unittest.TestCase):
+    """A PASS report must not also claim a shortfall.
+
+    worst_per_formula originally used the raw delta, so an implementation
+    matching the reference to 5.7e-14 produced
+
+        WORST SHORTFALL BY FORMULA
+          same_direction   -0.0000 m   <-- demands less than the reference
+
+    on a run with zero divergences. Arithmetically harmless; but a report that
+    contradicts itself in one section teaches the reader to discount the others,
+    and this tool's whole value is that its verdicts are trusted.
+    """
+
+    def _oracle(self, perturb=None, name="oracle"):
+        corpus = _corpus()
+        expected = {v.vector_id: v.expected for v in corpus.vectors}
+
+        class _O(InProcessAdapter):
+            def __init__(self):
+                self.name = name
+
+            def evaluate(self, vector):
+                val = expected[vector.vector_id]
+                return val if perturb is None else perturb(vector, val)
+
+        return _O()
+
+    def test_within_tolerance_noise_is_not_a_shortfall(self):
+        """Deltas that classify() called a MATCH must not appear as shortfalls."""
+        rep = run(_corpus(), self._oracle(
+            perturb=lambda v, x: x - 1e-14))
+        self.assertEqual(rep.verdict, "PASS")
+        self.assertEqual(rep.worst_per_formula(), {},
+                         "floating-point residue reported as a shortfall")
+
+    def test_pass_report_omits_the_shortfall_section(self):
+        from aplomb.report import render
+        text = render(run(_corpus(), self._oracle()))
+        self.assertNotIn("WORST SHORTFALL", text)
+        self.assertIn("VERDICT: PASS", text)
+
+    def test_conservative_report_omits_the_shortfall_section(self):
+        """Demanding more is not a shortfall and must not be printed as one."""
+        from aplomb.report import render
+        text = render(run(_corpus(), self._oracle(
+            perturb=lambda v, x: x + 0.5)))
+        self.assertNotIn("WORST SHORTFALL", text)
+
+    def test_real_shortfall_is_still_reported(self):
+        """The suppression must not hide a genuine finding."""
+        from aplomb.report import render
+
+        def perturb(v, x):
+            return x - 0.5 if v.formula is Formula.LATERAL else x
+
+        rep = run(_corpus(), self._oracle(perturb=perturb))
+        text = render(rep)
+        self.assertIn("WORST SHORTFALL", text)
+        self.assertIn("lateral", rep.worst_per_formula())
+        self.assertNotIn("same_direction", rep.worst_per_formula(),
+                         "an unperturbed formula must not appear")

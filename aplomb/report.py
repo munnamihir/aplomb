@@ -79,8 +79,19 @@ class Report:
         return dict(d)
 
     def worst_per_formula(self) -> Dict[str, float]:
+        """Worst shortfall per formula, ignoring within-tolerance noise.
+
+        A vector that classify() judged a MATCH must not appear here. Using the
+        raw delta reported floating-point residue -- one implementation matched
+        the reference to 5.7e-14 and the section printed
+        "-0.0000 m  <-- demands less than the reference" on a run with zero
+        divergences. Harmless arithmetically, and exactly the kind of internal
+        contradiction that makes a reader distrust the rest of the report.
+        """
         w: Dict[str, float] = {}
         for r in self.answered:
+            if r.severity is Severity.PASS:
+                continue
             k = r.vector.formula.value
             if r.delta < w.get(k, 0.0):
                 w[k] = r.delta
@@ -193,7 +204,9 @@ def render(report: Report, show: int = 6) -> str:
             a("")
 
     # -- worst case per formula -----------------------------------------
-    worst = report.worst_per_formula()
+    # Only shown when at least one formula actually falls short. On a clean
+    # run the section is omitted rather than printed with zeros.
+    worst = {k: v for k, v in report.worst_per_formula().items() if v < 0}
     if worst:
         a(_BAR)
         a("WORST SHORTFALL BY FORMULA")

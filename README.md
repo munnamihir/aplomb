@@ -136,6 +136,64 @@ answered. Answering fewer vectors cannot improve your verdict.
 
 ---
 
+## Testing Aplomb itself
+
+Before trusting a tool that grades your safety monitor, grade the tool.
+
+### 1. Its own test suite
+
+```bash
+python3 -m unittest tests.test_conformance      # 37 tests
+```
+
+### 2. Watch it discriminate on a real implementation
+
+`av-guard` is an RSS implementation whose `same_direction` formula matches the
+reference to 5.7e-14 while two other formulas carry known defects. Aplomb should
+say exactly that:
+
+```bash
+# the known-correct formula
+python3 -m aplomb.cli run --corpus vectors/aplomb-rss-v1.json \
+    --adapter adapters/avguard_adapter.py --formula same_direction
+#   VERDICT: PASS        2,710 vectors, zero divergences
+
+# everything
+python3 -m aplomb.cli run --corpus vectors/aplomb-rss-v1.json \
+    --adapter adapters/avguard_adapter.py
+#   VERDICT: FAIL        D-CORRECT-LANE at 30/30 probes
+```
+
+Passing one formula and failing another, on the same implementation, is the
+point. A tool that only ever complains is not measuring anything.
+
+### 3. Break something yourself
+
+`examples/demo_impl.py` implements the same-direction formula from the RSS
+paper and lets you inject one specific error at a time:
+
+```bash
+for d in none no_creep half_rho_sq no_clamp ignore_bmax conservative; do
+  APLOMB_DEFECT=$d python3 -m aplomb.cli run \
+      --corpus vectors/aplomb-rss-v1.json \
+      --adapter examples/demo_impl.py --formula same_direction --show 0
+done
+```
+
+| injected defect | verdict | why |
+|---|---|---|
+| `none` | **PASS** | the control; if this fails, every FAIL is noise |
+| `no_creep` | FAIL | drops `0.5·a·ρ²` — demands less |
+| `no_clamp` | FAIL | returns negative distances |
+| `half_rho_sq` | PASS (conservative) | lost factor of ½ — demands **more** |
+| `ignore_bmax` | PASS (conservative) | ignores the lead's braking — demands **more** |
+| `conservative` | PASS (conservative) | uniform 0.5 m pad |
+
+The last three are the interesting ones. All three are genuine implementation
+errors, and none is dangerous: each makes the monitor demand *more* distance
+than required. A tool that simply asked "does it match?" would report them as
+failures and train you to ignore its verdict.
+
 ## The divergence classes
 
 The swept grid is commodity — any competent team could generate it in a day.

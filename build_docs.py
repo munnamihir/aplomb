@@ -192,7 +192,7 @@ PREAMBLE = r"""% RSS Conformance Suite documentation
 \begin{minipage}{0.86\linewidth}\centering\small\color{muted}
 7{,}180 test vectors \quad\textbullet\quad expectations from an independent
 implementation\\[3pt]
-7 documented divergence classes \quad\textbullet\quad 26 tests of the tool itself
+7 documented divergence classes \quad\textbullet\quad 37 tests of the tool itself
 \end{minipage}
 
 \vspace{1.6cm}
