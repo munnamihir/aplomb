@@ -136,6 +136,20 @@ answered. Answering fewer vectors cannot improve your verdict.
 
 ---
 
+## Showing it to someone
+
+```bash
+./demo.sh            # paced for a live audience, waits between acts
+./demo.sh --fast     # no pauses, for recording or a self-check
+```
+
+Five minutes, three acts. The order is deliberate: a clean PASS on a formula
+known to be correct, then a FAIL on the same implementation, then six defects
+injected by hand — three of which are correctly *not* failures.
+
+The third act is the one that matters. Anyone can build a tool that reports
+problems; the hard part is a tool whose silence means something.
+
 ## Testing Aplomb itself
 
 Before trusting a tool that grades your safety monitor, grade the tool.

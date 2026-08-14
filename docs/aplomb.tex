@@ -253,6 +253,20 @@ Partial submissions are reported as \textbf{INCOMPLETE}, not as a pass on the su
 answered. Answering fewer vectors cannot improve your verdict.
 
 
+\section{Showing it to someone}
+
+\begin{verbatim}
+./demo.sh            # paced for a live audience, waits between acts
+./demo.sh --fast     # no pauses, for recording or a self-check
+\end{verbatim}
+
+Five minutes, three acts. The order is deliberate: a clean PASS on a formula
+known to be correct, then a FAIL on the same implementation, then six defects
+injected by hand --- three of which are correctly \emph{not} failures.
+
+The third act is the one that matters. Anyone can build a tool that reports
+problems; the hard part is a tool whose silence means something.
+
 \section{Testing Aplomb itself}
 
 Before trusting a tool that grades your safety monitor, grade the tool.
